@@ -227,4 +227,3 @@
 
   console.info("Local DB Fallback initialized successfully with SQLite3 support (40 static animals from A-101 to B-220).");
 })();
-})();
