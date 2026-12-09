@@ -356,7 +356,7 @@
     </style>
   </head>
 <body class="text-on-surface">
-<div id="app" class="contents">
+  <div id="app" class="contents">
 <!-- Navigation Drawer Backdrop -->
 <div v-if="showSidebar" @click="showSidebar = false" class="fixed inset-0 bg-black/50 z-40 hidden lg:block"></div>
 <!-- Navigation Drawer -->
@@ -813,7 +813,6 @@
     </a>
   </nav>
 </div>
-
 <script>
     // Registro del Service Worker para PWA
     if ('serviceWorker' in navigator) {
