@@ -1,5 +1,5 @@
 // Se incrementa la versión para forzar la actualización del caché en el navegador
-const CACHE_NAME = 'pwa_el_manantial-v6';
+const CACHE_NAME = 'pwa_el_manantial-v7';
 
 // 1. Archivos locales y recursos CDN indispensables para la interfaz visual
 const urlsToCache = [
