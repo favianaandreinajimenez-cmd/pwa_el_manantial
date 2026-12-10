@@ -120,6 +120,40 @@ app.get('/api/inventory', (req, res) => {
   });
 });
 
+app.put('/api/inventory/:id/stock', (req, res) => {
+  const id = Number(req.params.id);
+  const stock = Number(req.body.stock);
+
+  if (!Number.isInteger(id) || !Number.isFinite(stock) || stock < 0) {
+    return res.status(400).json({ error: 'ID o cantidad de stock inválidos' });
+  }
+
+  db.get('SELECT category FROM inventory WHERE id = ?', [id], (err, item) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!item) return res.status(404).json({ error: 'Artículo no encontrado' });
+
+    const status =
+      stock <= 2 && item.category === 'medicine'
+        ? 'CRÍTICO'
+        : stock <= 10
+          ? 'BAJO'
+          : 'OK';
+
+    db.run(
+      'UPDATE inventory SET stock = ?, status = ? WHERE id = ?',
+      [stock, status, id],
+      function (err) {
+        if (err) return res.status(500).json({ error: err.message });
+
+        db.get('SELECT * FROM inventory WHERE id = ?', [id], (err, updatedItem) => {
+          if (err) return res.status(500).json({ error: err.message });
+          res.json(updatedItem);
+        });
+      }
+    );
+  });
+});
+
 app.post('/api/inventory', (req, res) => {
   const { name, category, stock, unit, status } = req.body;
   const query = `INSERT INTO inventory (name, category, stock, unit, status) VALUES (?, ?, ?, ?, ?)`;
