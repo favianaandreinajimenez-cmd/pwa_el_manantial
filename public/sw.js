@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-el-manantial-v11';
+const CACHE_NAME = 'pwa-el-manantial-v12';
 
 // Rutas relativas a la carpeta public. Mantén aquí solo archivos que existan.
 const APP_FILES = [
