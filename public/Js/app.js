@@ -25,6 +25,10 @@ function actualizarEstadoRed() {
 
 // Función auxiliar para redirecciones seguras
 function irA(vista) {
+  if (typeof vista !== 'string' || vista.trim() === '') {
+    console.error('Vista inválida');
+    return;
+  }
   // Redirección directa basada en la ruta del servidor Node.js / SQLite3
   window.location.href = vista;
 }
