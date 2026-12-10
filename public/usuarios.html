@@ -685,7 +685,36 @@
                         localStorage.setItem('loggedInUser', JSON.stringify(this.currentUser));
                     }
                     this.showConfigModal = false;
+                }saveProfile() {
+                 const name = this.profileForm.name.trim();
+                 const email = this.profileForm.email.trim();
+                 const role = this.profileForm.role.trim();
+
+                  if (!name || !email) {
+                  alert('El nombre y el correo son obligatorios.');
+                  return;
                 }
+
+                  if (!this.currentUser) {
+                  alert('No hay una sesión activa.');
+                  return;
+                }
+
+             this.currentUser = {
+                 ...this.currentUser,
+                 name,
+                 email,
+                 role
+             };
+
+             if (this.profileForm.password) {
+             console.warn('El cambio de contraseña requiere una operación segura con POST.');
+            }
+
+            localStorage.setItem('loggedInUser', JSON.stringify(this.currentUser));
+            this.profileForm.password = '';
+            this.showConfigModal = false;
+            }
             }
         }).mount('#app');
     </script>
