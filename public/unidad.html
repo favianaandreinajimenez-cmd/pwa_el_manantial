@@ -950,7 +950,7 @@
                     return;
                 }
 
-                const savedTheme = localStorage.getItem('theme') || 'dark';
+                const savedTheme = localStorage.getItem('theme') || 'light';
                 this.isDarkMode = savedTheme === 'dark';
                 if (this.isDarkMode) {
                     document.documentElement.classList.add('dark');
