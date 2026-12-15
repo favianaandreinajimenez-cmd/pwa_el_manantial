@@ -3,33 +3,64 @@
  */
 let db = null;
 let SQL = null;
+let initPromise = null;
+
+function openElManantialIDB() {
+    return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') {
+            reject(new Error('IndexedDB no disponible'));
+            return;
+        }
+        const request = indexedDB.open('ElManantialSQLiteDB', 1);
+        request.onupgradeneeded = e => {
+            const conn = e.target.result;
+            if (!conn.objectStoreNames.contains('storage')) {
+                conn.createObjectStore('storage');
+            }
+        };
+        request.onsuccess = e => resolve(e.target.result);
+        request.onerror = e => reject(e.target.error || new Error('Error abriendo IndexedDB'));
+    });
+}
 
 async function initSqlDatabase() {
     if (db) return db;
+    if (initPromise) return initPromise;
 
-    try {
-        // 1. Cargar la librería sql.js desde el CDN con soporte WASM
-        SQL = await initSqlJs({
-            locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}`
-        });
+    initPromise = (async () => {
+        try {
+            if (typeof initSqlJs !== 'function') {
+                console.warn('initSqlJs no está disponible todavía.');
+                return null;
+            }
 
-        // 2. Intentar recuperar la base de datos guardada previamente en el navegador (IndexedDB)
-        const savedDbBytes = await loadDbFromIndexedDB();
+            // 1. Cargar la librería sql.js con soporte WASM
+            SQL = await initSqlJs({
+                locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}`
+            });
 
-        if (savedDbBytes) {
-            db = new SQL.Database(savedDbBytes);
-            console.log("Base de datos SQLite cargada exitosamente desde el almacenamiento local.");
-        } else {
-            // Si no existe ninguna copia previa, creamos una nueva base de datos y sus tablas
-            db = new SQL.Database();
-            crearEsquemaTablas();
-            console.log("Nueva base de datos SQLite creada para Finca El Manantial.");
+            // 2. Intentar recuperar la base de datos guardada previamente en IndexedDB
+            const savedDbBytes = await loadDbFromIndexedDB();
+
+            if (savedDbBytes) {
+                db = new SQL.Database(savedDbBytes);
+                console.log('Base de datos SQLite cargada exitosamente desde IndexedDB.');
+            } else {
+                // Si no existe ninguna copia previa, creamos una nueva base de datos y sus tablas
+                db = new SQL.Database();
+                crearEsquemaTablas();
+                console.log('Nueva base de datos SQLite creada y guardada en IndexedDB.');
+            }
+            return db;
+        } catch (error) {
+            console.error('Error al inicializar SQLite WASM:', error);
+            return null;
+        } finally {
+            initPromise = null;
         }
-        return db;
-    } catch (error) {
-        console.error("Error al inicializar SQLite WASM:", error);
-        return null;
-    }
+    })();
+
+    return initPromise;
 }
 
 /**
@@ -117,7 +148,7 @@ function crearEsquemaTablas() {
 
         -- Insertar usuarios por defecto idénticos a los del servidor
         INSERT OR IGNORE INTO users (id, name, role, status, email, password, avatar) VALUES 
-        (1, 'Francisco Molina', 'Administrador', 'Activo', 'admin@elmanantial.com', 'admin123', 'ADMIN'),
+        (1, 'Francisco Molina', 'Administrador', 'Activo', 'admin@elmanantial.com', 'admin123', 'FM'),
         (2, 'Dra. Maria Mendoza', 'Veterinario', 'Activo', 'veterinario@elmanantial.com', 'vet123', 'VET'),
         (3, 'Jose Sanchez', 'Operario', 'Activo', 'jose@elmanantial.com', 'ope123', 'JS');
     `;
@@ -128,44 +159,48 @@ function crearEsquemaTablas() {
 /**
  * Guarda una copia binaria exacta de la base de datos SQLite en IndexedDB para persistencia offline
  */
-function persistirEnIndexedDB() {
+async function persistirEnIndexedDB() {
     if (!db) return;
-    const data = db.export();
-    const request = indexedDB.open("ElManantialSQLiteDB", 1);
-
-    request.onupgradeneeded = e => {
-        const conn = e.target.result;
-        if (!conn.objectStoreNames.contains("storage")) {
-            conn.createObjectStore("storage");
+    try {
+        const data = db.export();
+        const conn = await openElManantialIDB();
+        if (!conn.objectStoreNames.contains('storage')) {
+            conn.close();
+            return;
         }
-    };
-
-    request.onsuccess = e => {
-        const conn = e.target.result;
-        const tx = conn.transaction("storage", "readwrite");
-        tx.objectStore("storage").put(data, "sqlite_file");
-    };
+        await new Promise((resolve, reject) => {
+            const tx = conn.transaction('storage', 'readwrite');
+            tx.objectStore('storage').put(data, 'sqlite_file');
+            tx.oncomplete = () => resolve();
+            tx.onerror = e => reject(e.target.error);
+        });
+        conn.close();
+    } catch (error) {
+        console.warn('No se pudo persistir SQLite en IndexedDB:', error);
+    }
 }
 
 /**
  * Carga el archivo binario de SQLite desde IndexedDB
  */
-function loadDbFromIndexedDB() {
-    return new Promise(resolve => {
-        const request = indexedDB.open("ElManantialSQLiteDB", 1);
-        request.onerror = () => resolve(null);
-        request.onsuccess = e => {
-            const conn = e.target.result;
-            if (!conn.objectStoreNames.contains("storage")) {
-                resolve(null);
-                return;
-            }
-            const tx = conn.transaction("storage", "readonly");
-            const req = tx.objectStore("storage").get("sqlite_file");
-            req.onsuccess = () => resolve(req.result);
+async function loadDbFromIndexedDB() {
+    try {
+        const conn = await openElManantialIDB();
+        if (!conn.objectStoreNames.contains('storage')) {
+            conn.close();
+            return null;
+        }
+        const result = await new Promise(resolve => {
+            const tx = conn.transaction('storage', 'readonly');
+            const req = tx.objectStore('storage').get('sqlite_file');
+            req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => resolve(null);
-        };
-    });
+        });
+        conn.close();
+        return result;
+    } catch (error) {
+        return null;
+    }
 }
 
 /**
@@ -174,13 +209,13 @@ function loadDbFromIndexedDB() {
 async function ejecutarSQL(query, params = []) {
     const database = await initSqlDatabase();
     if (!database) return null;
-    
+
     try {
         database.run(query, params);
-        persistirEnIndexedDB(); // Guarda cambios offline automáticamente
+        await persistirEnIndexedDB(); // Guarda cambios offline automáticamente
         return true;
     } catch (error) {
-        console.error("Error al ejecutar SQL:", error);
+        console.error('Error al ejecutar SQL:', error);
         return false;
     }
 }
@@ -202,7 +237,14 @@ async function consultarSQL(query, params = []) {
         stmt.free();
         return resultados;
     } catch (error) {
-        console.error("Error al consultar SQL:", error);
+        console.error('Error al consultar SQL:', error);
         return [];
     }
+}
+
+// Inicializar SQLite WASM + IndexedDB al cargar la página
+if (typeof window !== 'undefined') {
+    window.addEventListener('DOMContentLoaded', () => {
+        initSqlDatabase();
+    });
 }
