@@ -1,4 +1,3 @@
-
 // MÓDULO DE SINCRONIZACIÓN Y SOPORTE OFFLINE
 
 let isSyncing = false;
