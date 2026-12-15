@@ -1,7 +1,5 @@
 // MÓDULO DE SINCRONIZACIÓN Y SOPORTE OFFLINE
-
 let isSyncing = false;
-
 /**
  * 1. Guardar acción pendiente cuando no hay internet
  */
@@ -18,7 +16,6 @@ function guardarAccionPendiente(endpoint, metodo, datos) {
   localStorage.setItem('elmanantial_sync_queue', JSON.stringify(pendientes));
   console.log("Acción guardada localmente para sincronizar después:", endpoint);
 }
-
 /**
  * 2. Sincronizar datos acumulados al reconectar (Concurrencia controlada)
  */
