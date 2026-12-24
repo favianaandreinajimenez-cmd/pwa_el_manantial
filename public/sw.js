@@ -19,7 +19,12 @@ const APP_FILES = [
   '/js/app.js',
   '/js/sync.js',
   '/js/db-sqlite.js',
-  '/local-db-fallback.js'
+  '/local-db-fallback.js'     'https://cdn.tailwindcss.com?plugins=forms,container-queries',
+  'https://unpkg.com/vue@3/dist/vue.global.prod.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.wasm',
+  'https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@600;700&display=swap',
+  'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap'
 ];
 
 self.addEventListener('install', event => {
