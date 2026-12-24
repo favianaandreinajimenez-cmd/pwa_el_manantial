@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-el-manantial-v15';
+const CACHE_NAME = 'pwa-el-manantial-v16';
 
 // Rutas relativas a la carpeta public. Mantén aquí solo archivos que existan.
 const APP_FILES = [
@@ -13,10 +13,6 @@ const APP_FILES = [
   '/unidad.html',
   '/usuarios.html',
   '/manifest.json',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png',
-  '/apple-touch-icon.png',
   '/imagenes/icono_logo.svg',
   '/css/custom.css',
   '/css/input.css',
