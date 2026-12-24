@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-el-manantial-v14';
+const CACHE_NAME = 'pwa-el-manantial-v15';
 
 // Rutas relativas a la carpeta public. Mantén aquí solo archivos que existan.
 const APP_FILES = [
@@ -13,13 +13,21 @@ const APP_FILES = [
   '/unidad.html',
   '/usuarios.html',
   '/manifest.json',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
+  '/pwa-maskable-512x512.png',
+  '/apple-touch-icon.png',
   '/imagenes/icono_logo.svg',
   '/css/custom.css',
   '/css/input.css',
+  '/css/tailwind.css',
   '/js/app.js',
   '/js/sync.js',
   '/js/db-sqlite.js',
-  '/local-db-fallback.js'     'https://cdn.tailwindcss.com?plugins=forms,container-queries',
+  '/js/vue.global.js',
+  '/js/tailwindcss.js',
+  '/local-db-fallback.js',
+  'https://cdn.tailwindcss.com?plugins=forms,container-queries',
   'https://unpkg.com/vue@3/dist/vue.global.prod.js',
   'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js',
   'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.wasm',
@@ -92,7 +100,7 @@ self.addEventListener('fetch', event => {
       return networkResponse;
     } catch (error) {
       if (request.headers.get('accept')?.includes('text/html')) {
-        const offlinePage = await caches.match('./login.html');
+        const offlinePage = await caches.match('/login.html');
         if (offlinePage) return offlinePage;
       }
 
